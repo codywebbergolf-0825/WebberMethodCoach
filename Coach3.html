@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Webber Method - Coach App</title>
+  <style>
+    :root { --green:#0d5c33; --dark:#0a2e1a; --light:#f4faf6; }
+    *{box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+    body{margin:0;background:linear-gradient(160deg,var(--dark),#0f4327 35%,var(--light) 35%);min-height:100vh;line-height:1.4}
+    .hero{color:#fff;padding:1.2rem 1.8rem .4rem}
+    .hero h1{margin:.2rem 0;font-size:clamp(1.35rem,4.8vw,2rem)}
+    .hero p{margin:.2rem 0 .4rem}
+    main{padding:0 1.8rem 2rem}
+    .card{background:#fff;border:1px solid #d6e8dc;border-radius:12px;padding:1rem;margin:.8rem 0}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(250px,1fr));gap:.7rem}
+    .grid3{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:.7rem}
+    label{display:flex;flex-direction:column;gap:.25rem}
+    input,select,textarea,button{padding:.7rem;border:1px solid #b8d2c0;border-radius:10px;font-size:16px}
+    textarea{min-height:96px}
+    button{background:var(--green);color:#fff;border:0;cursor:pointer}
+    .muted{color:#466}
+    .list{max-height:260px;overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:560px}
+    th,td{border-bottom:1px solid #e6efe9;padding:.4rem;text-align:left}
+    td button{margin:.15rem 0}
+    @media (max-width: 900px){
+      .grid,.grid3{grid-template-columns:1fr}
+    }
+    @media (max-width: 600px){
+      .hero{padding:1rem .9rem .35rem}
+      main{padding:0 .9rem 1.2rem}
+      .card{padding:.8rem;margin:.65rem 0}
+      button{width:100%;min-height:44px}
+      td button{display:block;width:100%}
+      th,td{padding:.55rem .45rem}
+      .muted{font-size:.95rem}
+      .list{max-height:320px}
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <h1>⛳ The Webber Method — Coach App</h1>
+    <p>Develop the golfer, not just the golf swing.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h3>Coach Login</h3>
+      <p class="muted">Demo coach access code: <strong>webbercoach</strong></p>
+      <div class="grid">
+        <label>Enter Coach Code <input id="coachCode" type="password" /></label>
+        <div style="display:flex;align-items:end"><button id="coachLogin">Unlock Coach App</button></div>
+      </div>
+    </section>
+
+    <section id="coachArea" style="display:none">
+      <section class="card">
+        <h3>Coach Invite Email Settings</h3>
+        <p class="muted">Set the coach email students should use when replying to invite emails.</p>
+        <div class="grid">
+          <label>Coach Email for Invites <input id="coachInviteEmail" type="email" placeholder="coach@example.com" /></label>
+          <div style="display:flex;align-items:end"><button id="saveCoachEmail" type="button">Save Coach Email</button></div>
+        </div>
+        <p class="muted" id="coachEmailStatus">No coach email saved yet.</p>
+      </section>
+
+      <section class="card">
+        <h3>Add Student</h3>
+        <div class="grid">
+          <label>Student Name <input id="studentName" /></label>
+          <label>Student Email <input id="studentEmail" type="email" /></label>
+        </div>
+        <div class="grid" style="align-items:end">
+          <label>Invite Email App
+            <select id="inviteProvider">
+              <option value="mailto">Default Mail App</option>
+              <option value="gmail">Gmail (Web)</option>
+              <option value="outlook">Outlook (Web)</option>
+            </select>
+          </label>
+          <div><button id="addStudent">Add Student + Open Invite Draft</button></div>
+        </div>
+        <p class="muted">For security reasons, browsers cannot auto-send email directly. This opens a pre-filled draft you can send immediately.</p>
+        <label>Invite Preview <textarea id="invitePreview" readonly></textarea></label>
+        <button id="copyInvite" type="button">Copy Invite Text</button>
+      </section>
+
+      <section class="card">
+        <h3>Students</h3>
+        <div class="list"><table><thead><tr><th>Name</th><th>Email</th><th>Actions</th></tr></thead><tbody id="studentRows"></tbody></table></div>
+      </section>
+
+      <section class="card" id="studentEditor" style="display:none">
+        <h3 id="editorTitle">Student Profile</h3>
+        <div class="grid3">
+          <label>Coach Goal <textarea id="coachGoal"></textarea></label>
+          <label>Student Program
+            <select id="studentProgram"><option>Break 100 Program</option><option>Break 90 Program</option><option>Break 80 Program</option><option>Break 70 Program</option></select>
+          </label>
+          <label>Trackman Lab Goal <textarea id="trackmanGoal"></textarea></label>
+          <label>Tee Shot Rank (1-4) <input id="rankTee" type="number" min="1" max="4" value="1" /></label>
+          <label>Approach Rank (1-4) <input id="rankApproach" type="number" min="1" max="4" value="2" /></label>
+          <label>Short Game Rank (1-4) <input id="rankShort" type="number" min="1" max="4" value="3" /></label>
+          <label>Course Mgmt Rank (1-4) <input id="rankCourse" type="number" min="1" max="4" value="4" /></label>
+          <label>Smash Factor Variance (±) <input id="vSmash" type="number" step="0.01" value="0.06" /></label>
+          <label>Club Path Variance (±) <input id="vPath" type="number" step="0.1" value="2.0" /></label>
+          <label>Face-to-Path Variance (±) <input id="vF2P" type="number" step="0.1" value="2.0" /></label>
+          <label>Attack Angle Variance (±) <input id="vAttack" type="number" step="0.1" value="2.0" /></label>
+        </div>
+        <div class="card" style="margin-top:.7rem">
+          <h4>Practice Focus by Performance Area</h4>
+          <div class="grid">
+            <label>Tee Shot Performance Focus <textarea id="focusTee"></textarea></label>
+            <label>Approach Shot Performance Focus <textarea id="focusApproach"></textarea></label>
+            <label>Short Game Performance Focus <textarea id="focusShort"></textarea></label>
+            <label>Course Management Focus <textarea id="focusCourse"></textarea></label>
+          </div>
+          <div class="grid" style="align-items:end">
+            <div><button id="applyAllDaysFocus" type="button">Apply Focus to All Program Days</button></div>
+            <label>Specific Program Day
+              <input id="specificDayInput" type="number" min="1" max="180" value="1" />
+            </label>
+            <div><button id="applySpecificDayFocus" type="button">Apply Focus to Specific Day</button></div>
+          </div>
+          <p class="muted" id="focusStatus">No focus actions yet.</p>
+        </div>
+        <button id="saveStudentProfile">Save Student Coach Settings</button>
+      </section>
+
+      <section class="card" id="studentData" style="display:none">
+        <h3>Student Application Data</h3>
+        <div id="studentDataSummary" class="muted"></div>
+        <div class="grid">
+          <div><h4>Rounds</h4><div class="list"><table><thead><tr><th>Date</th><th>Score</th></tr></thead><tbody id="roundRows"></tbody></table></div></div>
+          <div><h4>Practice</h4><div class="list"><table><thead><tr><th>Date</th><th>Points</th></tr></thead><tbody id="practiceRows"></tbody></table></div></div>
+        </div>
+        <div><h4>Trackman</h4><div class="list"><table><thead><tr><th>Date</th><th>Smash</th><th>Path</th><th>F2P</th><th>Attack</th></tr></thead><tbody id="trackmanRows"></tbody></table></div></div>
+      </section>
+    </section>
+  </main>
+
+<script>
+const COACH_CODE = 'webbercoach';
+const studentsKey = 'wm_students';
+const coachInviteEmailKey = 'wm_coach_invite_email';
+
+const getStudents = ()=>JSON.parse(localStorage.getItem(studentsKey)||'[]');
+const setStudents = (s)=>localStorage.setItem(studentsKey, JSON.stringify(s));
+const getCoachInviteEmail = ()=>localStorage.getItem(coachInviteEmailKey)||'';
+const setCoachInviteEmail = (email)=>localStorage.setItem(coachInviteEmailKey, email);
+const getStudentData = (email)=>JSON.parse(localStorage.getItem(`wm_student_data_${email}`)||'{"rounds":[],"practice":[],"trackman":[]}');
+
+let selectedEmail = '';
+
+function renderStudents(){
+  const rows = getStudents().map(s=>`<tr><td>${s.name}</td><td>${s.email}</td><td><button onclick="openStudent('${s.email}')">Open</button> <button onclick="resendInvite('${s.email}')">Resend Invite</button> <button onclick="deleteStudent('${s.email}')">Delete Student</button></td></tr>`).join('') || '<tr><td colspan="3">No students yet.</td></tr>';
+  studentRows.innerHTML = rows;
+}
+
+window.openStudent = (email)=>{
+  selectedEmail = email;
+  const students = getStudents();
+  const s = students.find(x=>x.email===email);
+  if(!s) return;
+  studentEditor.style.display='block';
+  studentData.style.display='block';
+  editorTitle.textContent = `Student Profile — ${s.name}`;
+
+  const p = s.profile || {};
+  coachGoal.value = p.coachGoal || '';
+  studentProgram.value = p.program || 'Break 100 Program';
+  trackmanGoal.value = p.trackmanGoal || '';
+  rankTee.value = p.rankings?.tee ?? 1;
+  rankApproach.value = p.rankings?.approach ?? 2;
+  rankShort.value = p.rankings?.short ?? 3;
+  rankCourse.value = p.rankings?.course ?? 4;
+  vSmash.value = p.variance?.smash ?? 0.06;
+  vPath.value = p.variance?.path ?? 2.0;
+  vF2P.value = p.variance?.f2p ?? 2.0;
+  vAttack.value = p.variance?.attack ?? 2.0;
+  focusTee.value = p.practiceFocusAllDays?.tee || '';
+  focusApproach.value = p.practiceFocusAllDays?.approach || '';
+  focusShort.value = p.practiceFocusAllDays?.short || '';
+  focusCourse.value = p.practiceFocusAllDays?.course || '';
+  focusStatus.textContent = 'Loaded all-days focus. You can apply to all days or a specific day.';
+
+  const d = getStudentData(email);
+  studentDataSummary.textContent = `Rounds: ${d.rounds.length} · Practice Sessions: ${d.practice.length} · Trackman Entries: ${d.trackman.length}`;
+  roundRows.innerHTML = d.rounds.slice().reverse().map(r=>`<tr><td>${r.date||''}</td><td>${r.score??''}</td></tr>`).join('') || '<tr><td colspan="2">No round data</td></tr>';
+  practiceRows.innerHTML = d.practice.slice().reverse().map(p=>`<tr><td>${p.date||''}</td><td>${p.totalPoints??''}</td></tr>`).join('') || '<tr><td colspan="2">No practice data</td></tr>';
+  trackmanRows.innerHTML = d.trackman.slice().reverse().map(t=>`<tr><td>${t.date||''}</td><td>${t.clubSpeed??''}</td><td>${t.path??''}</td><td>${t.faceToPath??''}</td><td>${t.attack??''}</td></tr>`).join('') || '<tr><td colspan="5">No trackman data</td></tr>';
+};
+
+window.resendInvite = (email)=>{
+  const student = getStudents().find(s=>s.email===email);
+  if(!student) return;
+  const invite = buildInviteEmail(student.name, student.email);
+  invitePreview.value = decodeURIComponent(invite.body);
+  openInviteDraft(student.email, invite.subject, invite.body);
+  alert(`Invite email draft opened for ${student.email}. Please press Send in your email app.`);
+};
+
+window.deleteStudent = (email)=>{
+  const student = getStudents().find(s=>s.email===email);
+  if(!student) return;
+  if(!confirm(`Delete student ${student.name} (${student.email})?`)) return;
+  const updated = getStudents().filter(s=>s.email!==email);
+  setStudents(updated);
+  localStorage.removeItem(`wm_student_data_${email}`);
+  if(selectedEmail===email){
+    selectedEmail='';
+    studentEditor.style.display='none';
+    studentData.style.display='none';
+  }
+  renderStudents();
+  alert('Student deleted.');
+};
+
+coachLogin.onclick = ()=>{
+  if(coachCode.value !== COACH_CODE) return alert('Invalid coach code');
+  coachArea.style.display='block';
+  coachInviteEmail.value = getCoachInviteEmail();
+  coachEmailStatus.textContent = coachInviteEmail.value ? `Invite emails will include coach contact: ${coachInviteEmail.value}` : 'No coach email saved yet.';
+  renderStudents();
+};
+
+saveCoachEmail.onclick = ()=>{
+  const coachEmail = coachInviteEmail.value.trim().toLowerCase();
+  if(!coachEmail) return alert('Enter coach email to save invite sender details.');
+  setCoachInviteEmail(coachEmail);
+  coachEmailStatus.textContent = `Invite emails will include coach contact: ${coachEmail}`;
+  alert('Coach invite email saved.');
+};
+
+function buildInviteEmail(name, email){
+  const subject = encodeURIComponent('Create your Webber Method Student Account');
+  const coachEmail = getCoachInviteEmail();
+  const fromLine = coachEmail ? `If you have questions, reply to your coach at: ${coachEmail}
+
+` : '';
+  const body = encodeURIComponent(
+`Hi ${name},
+
+You've been added to The Webber Method by your coach.
+
+Please create your Webber Method Student account using this same email: ${email}
+
+Student app: Webber-Method-Student-App.html
+
+After account setup, you can log rounds, practice, and Trackman data to sync with your coach dashboard.
+
+${fromLine}- The Webber Method`);
+  return { subject, body, mailto: `mailto:${email}?subject=${subject}&body=${body}` };
+}
+
+function openInviteDraft(email, subject, body){
+  const provider = inviteProvider.value;
+  if(provider === 'gmail'){
+    window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${subject}&body=${body}`, '_blank');
+    return;
+  }
+  if(provider === 'outlook'){
+    window.open(`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(email)}&subject=${subject}&body=${body}`, '_blank');
+    return;
+  }
+  window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+}
+
+addStudent.onclick = ()=>{
+  const name = studentName.value.trim();
+  const email = studentEmail.value.trim().toLowerCase();
+  if(!name || !email) return alert('Enter student name and email');
+  const coachEmail = getCoachInviteEmail();
+  if(!coachEmail) return alert('Please save coach invite email first.');
+  const students = getStudents();
+  if(students.some(s=>s.email===email)) return alert('Student already exists');
+  students.push({
+    name, email,
+    profile:{
+      coachGoal:'', program:'Break 100 Program', trackmanGoal:'',
+      rankings:{tee:1,approach:2,short:3,course:4},
+      variance:{smash:0.06,path:2,f2p:2,attack:2},
+      practiceFocusAllDays:{tee:'',approach:'',short:'',course:''},
+      practiceFocusByDay:{}
+    }
+  });
+  setStudents(students);
+  if(!localStorage.getItem(`wm_student_data_${email}`)) localStorage.setItem(`wm_student_data_${email}`, JSON.stringify({rounds:[],practice:[],trackman:[]}));
+  const invite = buildInviteEmail(name, email);
+  invitePreview.value = decodeURIComponent(invite.body);
+  renderStudents();
+  openInviteDraft(email, invite.subject, invite.body);
+  studentName.value=''; studentEmail.value='';
+  alert('Student added. Invite draft opened—please press Send in your email app.');
+};
+
+copyInvite.onclick = async ()=>{
+  const text = invitePreview.value.trim();
+  if(!text) return alert('No invite text to copy yet. Add or open a student invite first.');
+  try{
+    await navigator.clipboard.writeText(text);
+    alert('Invite text copied to clipboard.');
+  }catch(_err){
+    alert('Could not copy automatically. Please manually copy from Invite Preview.');
+  }
+};
+
+function collectFocusValues(){
+  return {
+    tee: focusTee.value.trim(),
+    approach: focusApproach.value.trim(),
+    short: focusShort.value.trim(),
+    course: focusCourse.value.trim()
+  };
+}
+
+applyAllDaysFocus.onclick = ()=>{
+  if(!selectedEmail) return alert('Open a student first.');
+  const students = getStudents();
+  const i = students.findIndex(s=>s.email===selectedEmail);
+  if(i<0) return;
+  students[i].profile = students[i].profile || {};
+  students[i].profile.practiceFocusAllDays = collectFocusValues();
+  setStudents(students);
+  focusStatus.textContent = 'Applied practice focus to all program days.';
+};
+
+applySpecificDayFocus.onclick = ()=>{
+  if(!selectedEmail) return alert('Open a student first.');
+  const day = Number(specificDayInput.value);
+  if(!day || day < 1 || day > 180) return alert('Enter a valid day between 1 and 180.');
+  const students = getStudents();
+  const i = students.findIndex(s=>s.email===selectedEmail);
+  if(i<0) return;
+  students[i].profile = students[i].profile || {};
+  students[i].profile.practiceFocusByDay = students[i].profile.practiceFocusByDay || {};
+  students[i].profile.practiceFocusByDay[String(day)] = collectFocusValues();
+  setStudents(students);
+  focusStatus.textContent = `Applied practice focus to Day ${day}.`;
+};
+
+saveStudentProfile.onclick = ()=>{
+  if(!selectedEmail) return;
+  const students = getStudents();
+  const i = students.findIndex(s=>s.email===selectedEmail);
+  if(i<0) return;
+  const rankings = [Number(rankTee.value),Number(rankApproach.value),Number(rankShort.value),Number(rankCourse.value)];
+  if(new Set(rankings).size!==4 || rankings.some(r=>r<1||r>4)) return alert('Rankings must be unique 1-4.');
+  students[i].profile = {
+    coachGoal:coachGoal.value,
+    program:studentProgram.value,
+    trackmanGoal:trackmanGoal.value,
+    rankings:{tee:rankings[0],approach:rankings[1],short:rankings[2],course:rankings[3]},
+    variance:{smash:Number(vSmash.value),path:Number(vPath.value),f2p:Number(vF2P.value),attack:Number(vAttack.value)},
+    practiceFocusAllDays: collectFocusValues(),
+    practiceFocusByDay: students[i].profile?.practiceFocusByDay || {}
+  };
+  setStudents(students);
+  alert('Student coach settings saved.');
+};
+</script>
+</body>
+</html>
